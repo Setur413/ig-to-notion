@@ -60,6 +60,8 @@ export default function AdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [lastRefreshed, setLastRefreshed] = useState<Date | null>(null);
 
+  const hasConnectedAccount = (accounts ?? []).some((a) => a.connectionStatus === "connected");
+
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -97,7 +99,8 @@ export default function AdminPage() {
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(body.error ? JSON.stringify(body.error) : "Sync failed");
+        const message = typeof body.error === "string" ? body.error : JSON.stringify(body.error);
+        throw new Error(message || `Sync request failed (${res.status})`);
       }
       await load();
     } catch (err) {
@@ -286,7 +289,15 @@ export default function AdminPage() {
           <button className="btn" onClick={() => load()} disabled={loading}>
             {loading ? "Loading…" : "Refresh"}
           </button>
-          <button className="btn primary" onClick={() => syncNow()} disabled={syncingId !== null}>
+          <a className="btn" href="/api/auth/instagram" style={{ textDecoration: "none" }}>
+            + Connect account
+          </a>
+          <button
+            className="btn primary"
+            onClick={() => syncNow()}
+            disabled={syncingId !== null || !hasConnectedAccount}
+            title={hasConnectedAccount ? undefined : "Connect an account first"}
+          >
             {syncingId === "all" ? "Syncing…" : "Sync all now"}
           </button>
         </div>
@@ -301,7 +312,11 @@ export default function AdminPage() {
           </div>
           {!accounts || accounts.length === 0 ? (
             <div className="empty">
-              No accounts yet. Connect one at <code>/api/auth/instagram</code>.
+              No accounts yet.{" "}
+              <a href="/api/auth/instagram" style={{ color: "#7ea6ff" }}>
+                Connect an Instagram account
+              </a>{" "}
+              to get started.
             </div>
           ) : (
             <table>
