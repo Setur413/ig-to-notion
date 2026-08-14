@@ -24,5 +24,9 @@
       `expired` if refresh fails, so the UI can prompt reconnection.
 - [ ] Rotate `NOTION_API_KEY`, `INSTAGRAM_APP_SECRET`, and `TOKEN_ENCRYPTION_KEY` on suspected
       compromise; rotating the encryption key requires re-encrypting all stored tokens.
+- [ ] `/admin` and `/api/admin/*` are gated behind HTTP Basic Auth (`src/middleware.ts`), using
+      `ADMIN_USERNAME`/`ADMIN_PASSWORD`. The middleware fails closed (blocks access) if either is
+      unset — don't leave them blank in production. This is single-operator auth; swap in a real
+      auth provider before giving more than one person access.
 - [ ] Restrict who can call `/api/sync/now` in production — it currently only checks
       `CRON_SECRET`; add real admin auth if it's reachable from a UI end users can access.

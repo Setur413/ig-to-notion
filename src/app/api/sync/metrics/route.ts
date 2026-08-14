@@ -4,9 +4,11 @@ import { listActiveAccounts } from "@/lib/repo";
 import { syncMetrics } from "@/lib/sync";
 import { logger } from "@/lib/logger";
 
-// Configured in vercel.json to run every 15 minutes; the tiered schedule in
-// mediaDueForMetricsRefresh() decides which media actually gets refreshed.
+// Configured in vercel.json; the tiered schedule in mediaDueForMetricsRefresh() decides
+// which media actually gets refreshed. Once per day on Vercel Hobby (see vercel.json note);
+// more frequent with Pro or an external scheduler.
 export const maxDuration = 60;
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   if (!isAuthorizedCronRequest(req)) {

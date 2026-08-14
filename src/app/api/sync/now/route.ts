@@ -8,6 +8,8 @@ const bodySchema = z.object({
   accountId: z.string().uuid().optional(), // omit to sync all connected accounts
 });
 
+export const dynamic = "force-dynamic";
+
 /**
  * Manual "Sync now" trigger. Gate this behind your own admin auth in
  * addition to (or instead of) the cron secret if it's exposed to end users

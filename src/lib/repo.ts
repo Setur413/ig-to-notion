@@ -45,6 +45,11 @@ export async function listActiveAccounts(): Promise<Account[]> {
   return query<Account>(`SELECT * FROM instagram_accounts WHERE connection_status = 'connected'`);
 }
 
+/** All accounts regardless of status, for the admin dashboard (needs to show expired/error ones too). */
+export async function listAllAccounts(): Promise<Account[]> {
+  return query<Account>(`SELECT * FROM instagram_accounts ORDER BY created_at DESC`);
+}
+
 export async function markAccountError(accountId: string, status: Account["connection_status"]): Promise<void> {
   await query(`UPDATE instagram_accounts SET connection_status = $2, updated_at = now() WHERE id = $1`, [
     accountId,
@@ -201,5 +206,55 @@ export async function failSyncJob(jobId: string, message: string): Promise<void>
     `UPDATE sync_jobs SET status = 'failed', error_message = $2, attempts = attempts + 1, completed_at = now()
      WHERE id = $1`,
     [jobId, message.slice(0, 4000)]
+  );
+}
+
+export interface JobLogEntry {
+  id: string;
+  account_id: string | null;
+  username: string | null;
+  media_id: string | null;
+  job_type: string;
+  status: string;
+  attempts: number;
+  error_message: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+}
+
+/** Recent sync job history for the admin log, newest first. */
+export async function listRecentJobs(limit = 50, onlyFailed = false): Promise<JobLogEntry[]> {
+  return query<JobLogEntry>(
+    `SELECT j.id, j.account_id, a.username, j.media_id, j.job_type, j.status, j.attempts,
+            j.error_message, j.started_at, j.completed_at, j.created_at
+     FROM sync_jobs j
+     LEFT JOIN instagram_accounts a ON a.id = j.account_id
+     ${onlyFailed ? "WHERE j.status = 'failed'" : ""}
+     ORDER BY j.created_at DESC
+     LIMIT $1`,
+    [limit]
+  );
+}
+
+export interface MediaErrorEntry {
+  instagram_media_id: string;
+  instagram_user_id: string;
+  username: string | null;
+  permalink: string | null;
+  last_error: string | null;
+  updated_at: string;
+}
+
+/** Reels currently in an error state, for the admin error log. */
+export async function listRecentMediaErrors(limit = 50): Promise<MediaErrorEntry[]> {
+  return query<MediaErrorEntry>(
+    `SELECT m.instagram_media_id, m.instagram_user_id, a.username, m.permalink, m.last_error, m.updated_at
+     FROM instagram_media m
+     LEFT JOIN instagram_accounts a ON a.instagram_user_id = m.instagram_user_id
+     WHERE m.sync_status = 'error'
+     ORDER BY m.updated_at DESC
+     LIMIT $1`,
+    [limit]
   );
 }

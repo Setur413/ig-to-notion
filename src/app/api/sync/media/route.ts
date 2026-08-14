@@ -4,8 +4,9 @@ import { listActiveAccounts } from "@/lib/repo";
 import { syncNewMedia } from "@/lib/sync";
 import { logger } from "@/lib/logger";
 
-// Configured in vercel.json to run every 15 minutes.
+// Configured in vercel.json to run daily on Hobby (see README note on cron limits).
 export const maxDuration = 60;
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   if (!isAuthorizedCronRequest(req)) {

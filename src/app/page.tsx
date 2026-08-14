@@ -10,6 +10,11 @@ export default function HomePage() {
       <p>
         To connect an Instagram account, send the owner to <code>/api/auth/instagram</code>.
       </p>
+      <p>
+        View connected accounts, sync status, and the error log at{" "}
+        <a href="/admin">/admin</a> (requires the admin username/password you set in
+        environment variables).
+      </p>
     </main>
   );
 }

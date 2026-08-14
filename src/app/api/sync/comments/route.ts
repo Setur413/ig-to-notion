@@ -6,6 +6,7 @@ import { syncCommentsForMedia } from "@/lib/sync";
 import { logger } from "@/lib/logger";
 
 export const maxDuration = 60;
+export const dynamic = "force-dynamic";
 
 // Comments churn most on recent Reels; older ones are synced far less often
 // to keep API usage bounded. Adjust the window/limit to taste.

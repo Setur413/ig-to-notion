@@ -17,6 +17,8 @@ GitHub → GitHub Actions (lint/typecheck/test/build)
        → Notion API (Published Reels database, optional Comments database)
 ```
 
+> **Vercel plan note:** the free Hobby plan only allows cron jobs to run **once per day**, and deploys will fail if `vercel.json` specifies anything more frequent. The `vercel.json` in this repo defaults to once-daily schedules (staggered across the day) so it deploys cleanly on Hobby. The design calls for every-15-minutes discovery/metrics jobs — to actually get that cadence, either (a) upgrade the Vercel project to Pro ($20/mo/user), which allows per-minute schedules, or (b) keep Hobby and trigger these same routes from an external scheduler (e.g. cron-job.org, a scheduled GitHub Actions workflow, or Upstash QStash) sending `Authorization: Bearer $CRON_SECRET` on whatever cadence you want — the routes themselves don't care who calls them, only Vercel's *built-in* scheduler is rate-limited.
+
 Two independent scheduled jobs (see `vercel.json`):
 
 - **New-media discovery** (`/api/sync/media`, every 15 min) — finds newly published Reels and
@@ -29,6 +31,19 @@ Two independent scheduled jobs (see `vercel.json`):
 A third job (`/api/sync/comments`, hourly) syncs comments for recently published Reels.
 `/api/webhooks/instagram` receives supported webhook events (comments, mentions) as a
 best-effort low-latency signal — polling remains the reliable reconciliation mechanism.
+
+## Admin dashboard
+
+`/admin` shows connected accounts (status, last media/metrics sync, token expiry), a
+"Reconnect" prompt for any account that's expired/revoked/erroring or whose token expires
+within 7 days, a "Sync now" button (per-account and global), and an error log split into
+failed sync jobs and individual Reels stuck in an error state.
+
+It's protected by HTTP Basic Auth via `src/middleware.ts`, gated on `ADMIN_USERNAME` /
+`ADMIN_PASSWORD`. Set both before deploying — the middleware fails closed (blocks access
+entirely) if either is missing, rather than leaving the dashboard open. This is
+single-operator auth; swap in real session-based auth if more than one person needs
+access.
 
 ## Local development
 
