@@ -1,0 +1,7 @@
+{
+  "crons": [
+    { "path": "/api/sync/media", "schedule": "0 6 * * *" },
+    { "path": "/api/sync/metrics", "schedule": "0 18 * * *" },
+    { "path": "/api/sync/comments", "schedule": "0 12 * * *" }
+  ]
+}
