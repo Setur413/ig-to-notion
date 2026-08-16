@@ -3,6 +3,14 @@ import { NextResponse } from "next/server";
 
 // In production, persist `state` server-side (e.g. a short-lived signed
 // cookie) and verify it in the callback to prevent CSRF on the OAuth flow.
+//
+// This route MUST be dynamic: it generates a fresh random `state` and sets
+// a fresh cookie on every single request. Without this, Next.js/Vercel can
+// treat it as a static/cacheable response (no dynamic APIs are read), which
+// causes the CDN to serve a stale cached redirect + stale/missing cookie to
+// every visitor — breaking the OAuth state check unpredictably.
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const appId = process.env.INSTAGRAM_APP_ID;
   const redirectUri = process.env.INSTAGRAM_REDIRECT_URI;
@@ -21,6 +29,7 @@ export async function GET() {
   url.searchParams.set("state", state);
 
   const response = NextResponse.redirect(url.toString());
+  response.headers.set("Cache-Control", "no-store, max-age=0");
   response.cookies.set("ig_oauth_state", state, {
     httpOnly: true,
     secure: true,
